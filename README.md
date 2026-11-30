@@ -123,3 +123,9 @@ The repository has fresh active Git history. Retired local metadata is ignored a
 
 References: [Jenkins platform-specific execution](https://www.jenkins.io/doc/pipeline/tour/running-multiple-steps/),
 [psutil process API](https://psutil.io/api/).
+
+## License
+
+The original code and documentation in this repository are available under the
+[MIT License](LICENSE). Dependencies and externally sourced data retain their
+own terms. The application repository contains its own license.
