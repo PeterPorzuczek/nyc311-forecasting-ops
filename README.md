@@ -11,6 +11,16 @@ logs, JUnit results and repository fingerprints. The
 source and which current deployment assumptions need code changes.
 The optional verification command lives on main and is separate from scheduling.
 
+The application has one entry point: `python main.py TASK`. The runtime calls
+`fetch`, `model` and `verify`. The deployment launcher starts `front` from the
+committed release. The research check calls `example`. Older pinned application
+commits use the previous entry scripts automatically.
+
+Update this repository before updating the application to the new layout. No job
+configuration, schedule, parameter or database migration is needed. A running
+frontend from the previous layout is replaced using its recorded process identity.
+See the [application task map](https://github.com/PeterPorzuczek/nyc311-forecasting/blob/main/docs/TASKS.md).
+
 | Pipeline | Trigger | Result |
 |---|---|---|
 | `nyc311-fetch` (`ingest`) | Daily 10:00 America/New_York or manual | Complete source snapshot; triggers model on success |

@@ -30,9 +30,11 @@ def test_failed_runtime_setup_cannot_leave_previous_success_evidence(tmp_path, m
 
 
 @pytest.mark.parametrize('failed_check', [False, True])
-def test_post_model_fetch_checks_after_refresh_and_propagates_failure(tmp_path, monkeypatch, failed_check):
+@pytest.mark.parametrize('unified', [False, True])
+def test_post_model_fetch_checks_after_refresh_and_propagates_failure(tmp_path, monkeypatch, failed_check, unified):
     app = tmp_path / 'app'
     app.mkdir()
+    (app / ('main.py' if unified else 'main_refresh.py')).touch()
     output = app / 'artifacts'
     output.mkdir()
     config = app / 'config.json'
@@ -44,6 +46,7 @@ def test_post_model_fetch_checks_after_refresh_and_propagates_failure(tmp_path, 
 
     def run(command, **kwargs):
         calls.append(command)
+        assert command[1] == ('main.py' if unified else 'main_refresh.py')
         assert kwargs['check'] is True
         if command[2] == 'fetch':
             (output / 'refresh-fetch.json').write_text(json.dumps({'snapshot_id': 'source-snapshot'}))

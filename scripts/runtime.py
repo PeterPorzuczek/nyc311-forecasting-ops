@@ -115,6 +115,18 @@ def clear_evidence(app, action):
         inside(directory, name).unlink(missing_ok=True)
 
 
+def application_command(app, task):
+    if (Path(app) / 'main.py').is_file():
+        return ['main.py', task]
+    if task == 'front':
+        return ['presentation/app.py']
+    if task == 'example':
+        return ['-m', 'scripts.research_example']
+    if task in ('fetch', 'model', 'verify'):
+        return ['main_refresh.py', task]
+    raise ValueError('Unsupported application task')
+
+
 def main():
     parser = argparse.ArgumentParser(description='Prepare runtime and run NYC311 operations')
     parser.add_argument('action', choices=['prepare', 'fetch', 'model', 'front'])
@@ -136,7 +148,7 @@ def main():
         if args.action == 'fetch' and mode == 'verify' and not (env.get('SNAPSHOT_ID') and env.get('EXPECTED_RUN_ID')):
             raise ValueError('Verification requires SNAPSHOT_ID and EXPECTED_RUN_ID')
         output = app / 'artifacts' / f'refresh-{args.action}.json'
-        command = [str(python), 'main_refresh.py', args.action, '--config', str(config), '--output', str(output)]
+        command = [str(python), *application_command(app, args.action), '--config', str(config), '--output', str(output)]
         if args.action == 'model':
             for key, option in [('TRAINING_POLICY', '--training-policy'), ('RUN_ID', '--run-id'), ('SNAPSHOT_ID', '--snapshot-id')]:
                 if env.get(key):
@@ -144,7 +156,7 @@ def main():
         subprocess.run(command, cwd=app, env=env, check=True)
         result = json.loads(output.read_text(encoding='utf-8'))
         if args.action == 'fetch' and mode == 'verify':
-            subprocess.run([str(python), 'main_refresh.py', 'verify', '--config', str(config),
+            subprocess.run([str(python), *application_command(app, 'verify'), '--config', str(config),
                             '--snapshot-id', env['SNAPSHOT_ID'], '--forecast-run-id', env['EXPECTED_RUN_ID'],
                             '--output', str(output.parent / 'verification.json')], cwd=app, env=env, check=True)
         if args.action == 'model':

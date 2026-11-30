@@ -17,7 +17,7 @@ import zipfile
 
 import psutil
 
-from scripts.runtime import ROOT, exclusive_lock, inside
+from scripts.runtime import ROOT, application_command, exclusive_lock, inside
 
 
 PORT = 30130
@@ -115,10 +115,10 @@ def release_from_git(app, home):
     return commit, release
 
 
-def launch(python, script, config, release, front_home, port=PORT, host='127.0.0.1'):
+def launch(python, script, config, release, front_home, port=PORT, host='127.0.0.1', task_args=()):
     env = dict(os.environ, JENKINS_NODE_COOKIE='nyc311-frontend-service', BUILD_ID='nyc311-frontend-service')
     options = {'creationflags': subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
-    command = [str(python), str(script), '--config', str(config), '--port', str(port)]
+    command = [str(python), str(script), *task_args, '--config', str(config), '--port', str(port)]
     if host != '127.0.0.1':
         command.extend(['--host', host])
     with (front_home / 'stdout.log').open('ab', buffering=0) as stdout, (front_home / 'stderr.log').open('ab', buffering=0) as stderr:
@@ -178,7 +178,8 @@ def deploy(app, home, config, expected_run=None, port=PORT):
         config_path = inside(release, config)
         if not config_path.is_file():
             raise FileNotFoundError('Configuration is missing from the committed release')
-        script = release / 'presentation' / 'app.py'
+        command = application_command(release, 'front')
+        script = release / command[0]
         version = hashlib.sha256(Path(__file__).read_bytes() + (ROOT / 'scripts/runtime.py').read_bytes()
                                  + (ROOT / 'requirements.lock').read_bytes()).hexdigest()
         identity = {'commit': commit, 'database': os.environ['MONGO_DB_NAME'], 'deployment_version': version,
@@ -196,7 +197,7 @@ def deploy(app, home, config, expected_run=None, port=PORT):
                 stop_owned([state['listener'], state['launcher']])
             if listening(port):
                 raise RuntimeError('Frontend port is still occupied; no new process was started')
-            state = {**identity, **launch(sys.executable, script, config_path, release, front_home, port, host)}
+            state = {**identity, **launch(sys.executable, script, config_path, release, front_home, port, host, command[1:])}
             write_json(state_path, state)
         report = {**verify(expected_run, port), 'commit': commit, 'host': host, 'already_running': same, 'listener_pid': state['listener']['pid']}
         write_json(ROOT / 'artifacts/frontend.json', report)

@@ -17,8 +17,8 @@ def git(app, *args):
     return subprocess.check_output(['git', '-C', str(app), *args], text=True).strip()
 
 
-@pytest.fixture
-def app(tmp_path):
+@pytest.fixture(params=['legacy', 'unified'])
+def app(tmp_path, request):
     root = tmp_path / 'app with spaces'
     (root / 'presentation').mkdir(parents=True)
     (root / 'config').mkdir()
@@ -42,6 +42,11 @@ def app(tmp_path):
                 self.wfile.write(body)
         HTTPServer((args.host, args.port), Handler).serve_forever()
     '''), encoding='utf-8')
+    if request.param == 'unified':
+        script = root / 'presentation/app.py'
+        source = script.read_text().replace("p.add_argument('--config')", "p.add_argument('task', choices=['front'])\np.add_argument('--config')")
+        (root / 'main.py').write_text(source, encoding='utf-8')
+        script.unlink()
     git(root, 'init')
     git(root, 'add', '.')
     git(root, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture')
@@ -80,6 +85,43 @@ def test_release_contains_only_committed_content(app, tmp_path):
     assert release.name == commit
     assert (release / 'config/production.json').read_text() == '{}'
     assert not (release / '.env').exists()
+
+
+def test_frontend_upgrade_replaces_owned_legacy_process(app, tmp_path, monkeypatch):
+    if not (app / 'presentation/app.py').exists():
+        source = (app / 'main.py').read_text().replace("p.add_argument('task', choices=['front'])\n", '')
+        (app / 'presentation/app.py').write_text(source)
+        (app / 'main.py').unlink()
+        git(app, 'add', '.')
+        git(app, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'legacy fixture')
+    home, output = tmp_path / 'home', tmp_path / 'ops'
+    (output / 'scripts').mkdir(parents=True)
+    (output / 'scripts/runtime.py').write_text('')
+    (output / 'requirements.lock').write_text('')
+    monkeypatch.setattr(frontend, 'ROOT', output)
+    monkeypatch.setenv('MONGO_DB_NAME', 'nyc311_test_ops')
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+    try:
+        first = frontend.deploy(app, home, 'config/production.json', 'test', port)
+        old_state = json.loads((home / 'front/process.json').read_text())
+        script = app / 'presentation/app.py'
+        source = script.read_text().replace("p.add_argument('--config')", "p.add_argument('task', choices=['front'])\np.add_argument('--config')")
+        (app / 'main.py').write_text(source)
+        script.unlink()
+        git(app, 'add', '.')
+        git(app, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'unified fixture')
+        second = frontend.deploy(app, home, 'config/production.json', 'test', port)
+        assert second['status'] == 'healthy' and second['already_running'] is False
+        assert second['commit'] != first['commit']
+        assert frontend.owned_process(old_state['listener']) is None
+        assert frontend.deploy(app, home, 'config/production.json', 'test', port)['already_running'] is True
+    finally:
+        path = home / 'front/process.json'
+        if path.exists():
+            state = json.loads(path.read_text())
+            frontend.stop_owned([state['listener'], state['launcher']])
 
 
 @pytest.mark.parametrize('iso_timestamp', [False, True])

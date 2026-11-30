@@ -29,7 +29,7 @@ has explicit NYC assumptions that need review:
 | Jenkins jobs | jobs/nyc311.groovy creates three fixed job names | Give the new chain distinct job names and update every downstream reference |
 | Worker | All phases use the nyc311 node label and shared local storage | Select a suitable shared node and consistent storage |
 | Schedule | Only ingest is scheduled, at 10:00 America/New_York | Choose the new business timezone and source availability boundary |
-| Frontend | The launcher serves presentation/app.py and checks the NYC result contract | Adapt the viewer and verify its health and publication contract |
+| Frontend | The launcher uses main.py front and checks the NYC result contract | Adapt the viewer and verify its health and publication contract |
 | Listener | scripts/frontend.py fixes the port at 30130 and allows a loopback or public bind address | Change and test the launcher port or deploy on another host, with a separate process record |
 
 These are current extension points, not a generic deployment profile system.

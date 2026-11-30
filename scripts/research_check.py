@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 
 import psutil
 
+from scripts.runtime import application_command
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -148,7 +150,7 @@ def main():
         (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(name + ': ' + result['status'], flush=True)
 
-    record('example', [sys.executable, '-m', 'scripts.research_example', '--output', str(output / 'example')], app)
+    record('example', [sys.executable, *application_command(app, 'example'), '--output', str(output / 'example')], app)
     for name, checkout in (('application', app), ('operations', ROOT)):
         junit = output / (name + '-junit.xml')
         record(name, [sys.executable, '-m', 'pytest', '-q', '--junitxml=' + str(junit)], checkout, junit)
