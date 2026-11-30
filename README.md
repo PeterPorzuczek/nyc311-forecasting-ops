@@ -4,9 +4,12 @@ Jenkins, scheduling and deployment for [nyc311-forecasting](https://github.com/P
 Application logic and model selection remain in the application repository.
 The operations scripts use Python 3.12 on Linux, macOS and Windows. PowerShell is not required.
 
-For one command that verifies both checkouts and exports logs, JUnit results,
-repository fingerprints and a synthetic example, see [research reproduction](docs/RESEARCH.md).
-These checks are separate from production scheduling and leave the application database unchanged.
+Use [setup](docs/SETUP.md) for the NYC deployment and
+[research reproduction](docs/RESEARCH.md) to verify both checkouts with exported
+logs, JUnit results and repository fingerprints. The
+[adaptation guide](docs/ADAPTING_DEPLOYMENT.md) explains how to isolate another
+source and which current deployment assumptions need code changes.
+The optional verification command lives on main and is separate from scheduling.
 
 | Pipeline | Trigger | Result |
 |---|---|---|

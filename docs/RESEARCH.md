@@ -5,6 +5,10 @@ production jobs. It records commands, logs, JUnit counts, dependency versions,
 commit identifiers and working tree hashes. Failed checks produce a failing exit
 status. Skipped database tests are reported explicitly as passed_with_skips.
 
+This tool is maintained on main. Use exact commit identifiers or a source release
+to freeze a research result. For a new source deployment, see
+[the adaptation guide](ADAPTING_DEPLOYMENT.md).
+
 ## Prepare one environment
 
 Use Python 3.12 and Node 20 or later. Check out the application and operations
