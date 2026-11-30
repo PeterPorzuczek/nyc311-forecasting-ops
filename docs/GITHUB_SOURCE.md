@@ -1,0 +1,40 @@
+# A separate scheduled GitHub source
+
+The optional `pipelines/github.Jenkinsfile` acquires public issue events, prepares
+a panel, selects a model and stores an HTML result. It uses the same event interface
+as the offline tutorial. It does not read or write the NYC MongoDB database.
+
+`examples/github-seed.groovy` creates the optional `github-events` job with a daily
+11:20 UTC schedule. It is outside `jobs`, so the existing NYC seed does not install
+or change it. An administrator can apply this separate reviewed Job DSL, or create
+a Pipeline from SCM using `pipelines/github.Jenkinsfile` in the operations repository.
+This requires the same administrator trust described in SETUP.md.
+
+Configure the application revision and Python 3.12. GITHUB_EVENT_HOME is an optional
+persistent directory outside both repositories. Empty uses `.local/share/github-events`
+in the service account home. Public unauthenticated API access is supported. A
+separately managed read only GitHub credential can be supplied as GH_TOKEN through
+Jenkins credentials binding. Do not put tokens in parameters, source files or logs.
+
+The job exports 184 days ending two days before the current UTC date. The final
+forecast targets the following UTC day. Each run has a new directory and retains
+input, extraction labels, manifests, model results and logs. A process lock prevents
+concurrent publication. `latest.json` changes only after both phases succeed and
+the source revisions and input hashes match. A failed export or model run leaves
+the last completed result available. No database or web service is required for
+the HTML artifact.
+
+To execute with an already installed application environment:
+
+```text
+python -m scripts.github_cycle --app-path ../nyc311-forecasting --home /srv/github-event-study
+```
+
+Install the application environment first with `python scripts/bootstrap.py` in
+the application checkout. The pipeline performs this step automatically. The
+runner requires clean source checkouts and preserves both commit identifiers.
+
+GitHub categories use labels at extraction time. They do not reconstruct historical
+triage states. The scheduled job creates new snapshots from the day it is enabled.
+A job definition or a single successful run is not evidence of thirty days of
+reliable operation. Independent human reproduction remains a separate study.

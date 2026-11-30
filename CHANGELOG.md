@@ -1,5 +1,14 @@
 # Changes
 
+## 1.1.0
+
+* Add a separate optional scheduled GitHub event study and persistent result publication.
+* Verify source, events, coverage and label identities before replacing the latest result.
+* Preserve completed results when extraction, modeling or identity checks fail.
+* Archive HTML and machine readable results from the current successful Jenkins build.
+* Keep the three NYC jobs and their database configuration unchanged.
+* Supply LICENSE.txt alongside the existing MIT LICENSE file.
+
 ## 1.0.0
 
 The first numbered research release preserves the three production jobs and

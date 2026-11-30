@@ -3,6 +3,10 @@
 [Release reproduction](docs/RELEASE.md) describes exact revision checks,
 archived evidence, citation metadata and the separate GitHub Issues experiment.
 
+The [optional GitHub source](docs/GITHUB_SOURCE.md) has its own pipeline,
+persistent input snapshots and HTML results. It is installed separately from
+the three NYC jobs and does not use their MongoDB database.
+
 Jenkins, scheduling and deployment for [nyc311-forecasting](https://github.com/PeterPorzuczek/nyc311-forecasting).
 Application logic and model selection remain in the application repository.
 The operations scripts use Python 3.12 on Linux, macOS and Windows. PowerShell is not required.
