@@ -14,6 +14,10 @@ from scripts.runtime import exclusive_lock, python_in
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def utc_today():
+    return datetime.now(timezone.utc).date()
+
+
 def source_identity(path):
     commit = subprocess.check_output(['git', '-C', str(path), 'rev-parse', 'HEAD'], text=True).strip()
     dirty = bool(subprocess.check_output(['git', '-C', str(path), 'status', '--porcelain']))
@@ -24,7 +28,7 @@ def run_cycle(app, home, today=None, history_days=184):
     app, home = Path(app).resolve(), Path(home).expanduser().resolve()
     if home.is_relative_to(app) or home.is_relative_to(ROOT) or history_days < 90:
         raise ValueError('Use persistent storage outside both repositories and at least 90 days')
-    today = today or datetime.now(timezone.utc).date()
+    today = today or utc_today()
     end = today - timedelta(days=2)
     start = end - timedelta(days=history_days - 1)
     home.mkdir(parents=True, exist_ok=True)
@@ -69,7 +73,13 @@ def run_cycle(app, home, today=None, history_days=184):
                     or source['coverage_sha256'] != coverage_hash or source['labels_sha256'] != labels_hash
                     or not (run / 'result/index.html').is_file()):
                 raise ValueError('Source or input identity changed before publication')
+            target = today + timedelta(days=1)
+            if not model['forecasts'] or any(row['date'] != target.isoformat() for row in model['forecasts']):
+                raise ValueError('Forecast target does not match the next UTC day')
+            if utc_today() >= target:
+                raise ValueError('Forecast target day has already started')
             report.update(status='completed', selected_model=model['selection']['selected_model'],
+                          target_date=target.isoformat(),
                           result=str(run / 'result/index.html'), input_sha256=data_hash,
                           coverage_sha256=coverage_hash, labels_sha256=labels_hash,
                           finished_at=datetime.now(timezone.utc).isoformat())

@@ -20,7 +20,9 @@ The job exports 184 days ending two days before the current UTC date. The final
 forecast targets the following UTC day. Each run has a new directory and retains
 input, extraction labels, manifests, model results and logs. A process lock prevents
 concurrent publication. `latest.json` changes only after both phases succeed and
-the source revisions and input hashes match. A failed export or model run leaves
+the source revisions and input hashes match. All forecast rows must target the
+next UTC day fixed at the start of the run. Publication is refused if that target
+day has already started. A failed export or model run leaves
 the last completed result available. No database or web service is required for
 the HTML artifact.
 

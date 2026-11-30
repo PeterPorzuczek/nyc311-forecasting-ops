@@ -5,6 +5,7 @@
 * Add a separate optional scheduled GitHub event study and persistent result publication.
 * Verify source, events, coverage and label identities before replacing the latest result.
 * Preserve completed results when extraction, modeling or identity checks fail.
+* Refuse publication after the forecast target day starts or if target dates disagree.
 * Archive HTML and machine readable results from the current successful Jenkins build.
 * Keep the three NYC jobs and their database configuration unchanged.
 * Supply LICENSE.txt alongside the existing MIT LICENSE file.

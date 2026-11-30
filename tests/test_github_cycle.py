@@ -15,6 +15,7 @@ def setup(tmp_path, monkeypatch, fail=False, mismatch=False):
         (app / 'examples' / name).write_text('{}')
     (app / 'examples/github_repositories.json').write_text('["a/b"]')
     monkeypatch.setattr(github_cycle, 'source_identity', lambda p: {'commit': 'exact', 'dirty': False})
+    monkeypatch.setattr(github_cycle, 'utc_today', lambda: date(2026, 12, 1))
 
     def execute(command, **kwargs):
         output = command[command.index('--output') + 1]
@@ -35,6 +36,7 @@ def setup(tmp_path, monkeypatch, fail=False, mismatch=False):
             (output / 'report.json').write_text(json.dumps({'application_commit': 'exact', 'application_working_tree_dirty': False,
                 'input_sha256': 'wrong' if mismatch is True else hashlib.sha256(b'event_id,created_at,area,category\n').hexdigest(),
                 'coverage_sha256': hashlib.sha256(b'{}').hexdigest(),
+                'forecasts': [{'date': '2026-12-01' if mismatch == 'target' else '2026-12-02'}],
                 'selection': {'selected_model': 'rolling_mean28'}}))
             if mismatch in ['coverage', 'labels']:
                 (output.parent / 'input' / (mismatch + ('.json' if mismatch == 'coverage' else '.csv'))).write_text('changed')
@@ -55,7 +57,7 @@ def test_daily_github_cycle_retains_two_runs_and_publishes_only_complete_results
     assert len(list((home / 'runs').glob('*/cycle.json'))) == 2
 
 
-@pytest.mark.parametrize('mismatch', [False, True, 'coverage', 'labels'])
+@pytest.mark.parametrize('mismatch', [False, True, 'coverage', 'labels', 'target'])
 def test_failed_or_mismatched_cycle_does_not_replace_published_result(tmp_path, monkeypatch, mismatch):
     module, app = setup(tmp_path, monkeypatch, fail=not mismatch, mismatch=mismatch)
     home = tmp_path / 'persistent'
@@ -66,6 +68,18 @@ def test_failed_or_mismatched_cycle_does_not_replace_published_result(tmp_path, 
     assert json.loads((home / 'latest.json').read_text())['run_id'] == 'previous'
     report = json.loads(next((home / 'runs').glob('*/cycle.json')).read_text())
     assert report['status'] == 'failed'
+
+
+def test_cycle_crossing_target_midnight_retains_previous_publication(tmp_path, monkeypatch):
+    module, app = setup(tmp_path, monkeypatch)
+    home = tmp_path / 'persistent'
+    home.mkdir()
+    (home / 'latest.json').write_text('{"run_id":"previous"}')
+    monkeypatch.setattr(module, 'utc_today', lambda: date(2026, 12, 2))
+    with pytest.raises(ValueError, match='target day'):
+        module.run_cycle(app, home, today=date(2026, 12, 1))
+    assert json.loads((home / 'latest.json').read_text())['run_id'] == 'previous'
+    assert json.loads(next((home / 'runs').glob('*/cycle.json')).read_text())['status'] == 'failed'
 
 
 def test_source_identity_ignores_nested_application_checkout_but_not_tracked_changes(tmp_path):
