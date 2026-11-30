@@ -102,12 +102,26 @@ def prepare(app):
     return python, home, config, env
 
 
+def clear_evidence(app, action):
+    if action in ('fetch', 'model'):
+        directory = Path(app) / 'artifacts'
+        names = ('refresh-fetch.json', 'refresh-model.json', 'verification.json',
+                 'app-commit.txt', 'snapshot-id.txt', 'run-id.txt')
+    elif action == 'front':
+        directory, names = ROOT / 'artifacts', ('frontend.json',)
+    else:
+        return
+    for name in names:
+        inside(directory, name).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Prepare runtime and run NYC311 operations')
     parser.add_argument('action', choices=['prepare', 'fetch', 'model', 'front'])
     parser.add_argument('--app-path', required=True, type=Path)
     args = parser.parse_args()
     app = args.app_path.resolve()
+    clear_evidence(app, args.action)
     python, home, config, env = prepare(app)
     if args.action == 'prepare':
         print(json.dumps({'python': str(python), 'home': str(home)}))

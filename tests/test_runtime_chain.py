@@ -8,6 +8,27 @@ import pytest
 from scripts import runtime
 
 
+def test_failed_runtime_setup_cannot_leave_previous_success_evidence(tmp_path, monkeypatch):
+    app = tmp_path / 'app'
+    artifacts = app / 'artifacts'
+    artifacts.mkdir(parents=True)
+    for name in ('refresh-fetch.json', 'verification.json', 'app-commit.txt', 'snapshot-id.txt'):
+        (artifacts / name).write_text('previous successful build')
+    preserved = artifacts / 'unrelated.txt'
+    preserved.write_text('keep')
+    monkeypatch.setattr(sys, 'argv', ['runtime', 'fetch', '--app-path', str(app)])
+
+    def fail_setup(path):
+        raise RuntimeError('setup failed')
+
+    monkeypatch.setattr(runtime, 'prepare', fail_setup)
+    with pytest.raises(RuntimeError, match='setup failed'):
+        runtime.main()
+    assert not (artifacts / 'verification.json').exists()
+    assert not (artifacts / 'app-commit.txt').exists()
+    assert preserved.read_text() == 'keep'
+
+
 @pytest.mark.parametrize('failed_check', [False, True])
 def test_post_model_fetch_checks_after_refresh_and_propagates_failure(tmp_path, monkeypatch, failed_check):
     app = tmp_path / 'app'

@@ -1,7 +1,15 @@
+def evidenceReady = false
+
 pipeline {
     agent { label 'nyc311' }
     options { timestamps(); disableConcurrentBuilds(); skipDefaultCheckout(true); timeout(time: 180, unit: 'MINUTES') }
     stages {
+        stage('Clear workspace evidence') {
+            steps {
+                dir('app/artifacts') { deleteDir() }
+                script { evidenceReady = true }
+            }
+        }
         stage('Require completed upstream fetch') {
             steps { script {
                 if (!params.SNAPSHOT_ID?.trim()) { error('Start nyc311-fetch in ingest mode; model requires its completed SNAPSHOT_ID') }
@@ -18,7 +26,9 @@ pipeline {
         }
     }
     post {
-        always { archiveArtifacts artifacts: 'app/artifacts/refresh-model.json', allowEmptyArchive: true }
+        always { script {
+            if (evidenceReady) { archiveArtifacts artifacts: 'app/artifacts/refresh-model.json', allowEmptyArchive: true }
+        } }
         success { script {
             build job: 'nyc311-fetch', wait: false, quietPeriod: 0, parameters: [
                 string(name: 'APP_REPO_URL', value: params.APP_REPO_URL),

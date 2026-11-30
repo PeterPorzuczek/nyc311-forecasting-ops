@@ -1,7 +1,15 @@
+def evidenceReady = false
+
 pipeline {
     agent { label 'nyc311' }
     options { timestamps(); disableConcurrentBuilds(); skipDefaultCheckout(true); timeout(time: 120, unit: 'MINUTES') }
     stages {
+        stage('Clear workspace evidence') {
+            steps {
+                dir('app/artifacts') { deleteDir() }
+                script { evidenceReady = true }
+            }
+        }
         stage('Validate chain inputs') {
             steps { script {
                 if (!(params.FETCH_MODE in ['ingest', 'verify'])) { error('FETCH_MODE must be ingest or verify') }
@@ -21,7 +29,11 @@ pipeline {
         }
     }
     post {
-        always { archiveArtifacts artifacts: 'app/artifacts/refresh-fetch.json,app/artifacts/verification.json', allowEmptyArchive: true }
+        always { script {
+            if (evidenceReady) {
+                archiveArtifacts artifacts: 'app/artifacts/refresh-fetch.json,app/artifacts/verification.json', allowEmptyArchive: true
+            }
+        } }
         success { script {
             def common = [
                 string(name: 'APP_REPO_URL', value: params.APP_REPO_URL),
