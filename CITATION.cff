@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the exact operations release and the companion application release."
+title: "Jenkins operations for the daily event forecasting methodology"
+type: software
+authors:
+  - family-names: Porzuczek
+    given-names: Piotr
+    affiliation: University of Gdansk
+    email: piotr.porzuczek@ug.edu.pl
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/PeterPorzuczek/nyc311-forecasting-ops"
+url: "https://github.com/PeterPorzuczek/nyc311-forecasting-ops/releases/tag/v1.0.0"

@@ -24,5 +24,12 @@ jobs:
         shell: bash
       - run: python -m ruff check .
         shell: bash
-      - run: python -m pytest -q
+      - run: python -m pytest -q --junitxml=artifacts/operations-junit.xml
         shell: bash
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: operations-evidence-${{ matrix.os }}-${{ github.sha }}
+          path: artifacts/operations-junit.xml
+          if-no-files-found: error

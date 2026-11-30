@@ -30,7 +30,9 @@ There are no platform specific research script files.
 The default command executes both complete Python test suites. Tests requiring
 native MongoDB are skipped and counted in the report. Node tests use local
 fixtures. No Jenkins job, production import, training run or deployment is started.
-The offline example fits models to synthetic data only.
+The default offline example fits synthetic data. --event-example accepts a
+directory containing events.csv and coverage.json and also runs that archived
+input. It does not fetch another source or write its results to MongoDB.
 
 ## Include native database tests
 
@@ -122,5 +124,6 @@ change preserves existing package paths and deployment commands. Any packaging
 migration should be validated separately before the submission release.
 
 The highest value next measurements are a fresh installation by another person,
-controlled failure recovery, repeated daily cycles, storage growth and a second
-real source adapter. Those measurements should be reported only after execution.
+repeated daily cycles, storage growth and a second live source deployment. The
+application includes a real GitHub Issues export and offline comparison. It is
+separate from the production NYC chain. Those measurements should be reported only after execution.

@@ -38,3 +38,18 @@ The persistent home must be shared by successive builds and kept outside workspa
 References: [Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/),
 [remote API](https://www.jenkins.io/doc/book/using/remote-access-api/),
 [Job DSL](https://plugins.jenkins.io/job-dsl/).
+
+
+## Seed job trust boundary
+
+The seed Jenkinsfile runs reviewed Job DSL with sandbox: false. An administrator
+must approve the exact script in In process Script Approval before the first run
+and after a script change that requires renewed approval. Keep global script
+security and CSRF protection enabled. Limit seed configuration and repository
+write access to trusted maintainers. Do not approve arbitrary pull request code.
+This administrative step is part of installation, not an unattended bootstrap.
+
+Jenkins was selected because it was already operated in the target environment.
+Its SCM integration, queue, stage logs and artifact retention support this small
+native deployment. No comparative advantage over Airflow, Prefect or cron has
+been measured. The application commands remain usable without Jenkins.

@@ -17,6 +17,31 @@ def test_verifier_records_real_process_failure_and_output(tmp_path):
     assert 'evidence' in (tmp_path / result['log']).read_text()
 
 
+@pytest.mark.parametrize('dirty, status', [(True, 'passed'), (False, 'passed_with_skips')])
+def test_strict_release_evidence_rejects_dirty_or_skipped_checks(dirty, status):
+    from scripts.research_check import finish_report
+    repositories = {'application': {'dirty': dirty, 'commit': 'exact'}}
+    report = {'strict_release': True, 'repositories': repositories, 'checks': [{'status': status}]}
+    finish_report(report, repositories)
+    assert report['status'] == 'failed'
+
+
+def test_research_example_arguments_require_both_input_files(tmp_path):
+    from scripts.research_check import example_command
+    app = tmp_path / 'app'
+    app.mkdir()
+    (app / 'main.py').touch()
+    source = tmp_path / 'data'
+    source.mkdir()
+    with pytest.raises(FileNotFoundError):
+        example_command(app, source, tmp_path / 'output')
+    for name in ('events.csv', 'coverage.json'):
+        (source / name).write_text('input')
+    command = example_command(app, source, tmp_path / 'output')
+    assert command[1:3] == ['main.py', 'example']
+    assert '--events' in command and '--coverage' in command
+
+
 def test_verifier_does_not_call_skipped_tests_a_complete_pass(tmp_path):
     from scripts.research_check import run_check
     junit = tmp_path / 'test.xml'

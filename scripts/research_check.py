@@ -122,7 +122,22 @@ def finish_report(report, final_repositories):
     report['status'] = 'failed' if failed or changed else 'passed_with_skips' if skipped else 'passed'
     if changed:
         report['reason'] = 'repository_changed_during_checks'
+    if report.get('strict_release') and (skipped or any(item['dirty'] for item in final_repositories.values())):
+        report['status'] = 'failed'
+        report['reason'] = 'release_requires_clean_repositories_and_no_skips'
     report['finished_at'] = datetime.now(timezone.utc).isoformat()
+
+
+def example_command(app, source, output):
+    command = [sys.executable, *application_command(app, 'example'), '--output', str(output)]
+    if source:
+        source = Path(source).resolve()
+        for option, name in (('--events', 'events.csv'), ('--coverage', 'coverage.json')):
+            path = source / name
+            if not path.is_file():
+                raise FileNotFoundError(path)
+            command.extend([option, str(path)])
+    return command
 
 
 def main():
@@ -131,7 +146,11 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--mongo-uri')
     parser.add_argument('--mongod', type=Path)
+    parser.add_argument('--event-example', type=Path)
+    parser.add_argument('--strict-release', action='store_true')
     args = parser.parse_args()
+    if args.strict_release and not args.mongo_uri:
+        parser.error('--strict-release requires --mongo-uri and all native tests')
     app, output = args.app_path.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     env = test_environment(args.mongo_uri, args.mongod)
@@ -140,7 +159,8 @@ def main():
               'repositories': {'application': repository_identity(app), 'operations': repository_identity(ROOT)},
               'environment_packages': sorted({f"{item.metadata['Name']}=={item.version}" for item in distributions()}),
               'native_mongo_requested': bool(args.mongo_uri),
-              'scope': 'Local tests and synthetic example. Does not validate live Jenkins or production data.',
+              'strict_release': args.strict_release,
+              'scope': 'Local tests and offline examples. Does not validate live Jenkins or production data.',
               'checks': []}
 
     def record(name, command, cwd, junit=None):
@@ -150,7 +170,9 @@ def main():
         (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(name + ': ' + result['status'], flush=True)
 
-    record('example', [sys.executable, *application_command(app, 'example'), '--output', str(output / 'example')], app)
+    record('example', example_command(app, None, output / 'example'), app)
+    if args.event_example:
+        record('event-example', example_command(app, args.event_example, output / 'event-example'), app)
     for name, checkout in (('application', app), ('operations', ROOT)):
         junit = output / (name + '-junit.xml')
         record(name, [sys.executable, '-m', 'pytest', '-q', '--junitxml=' + str(junit)], checkout, junit)
@@ -159,6 +181,9 @@ def main():
                         *[str(path) for path in sorted((app / 'tests').glob('test_*.mjs'))]], app)
     finish_report(report, {'application': repository_identity(app), 'operations': repository_identity(ROOT)})
     (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    hashes = {path.relative_to(output).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in sorted(output.rglob('*')) if path.is_file()}
+    (output / 'SHA256SUMS.json').write_text(json.dumps(hashes, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'status': report['status'], 'report': str(output / 'report.json')}))
     return 1 if report['status'] == 'failed' else 0
 

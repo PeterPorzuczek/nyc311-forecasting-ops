@@ -1,4 +1,7 @@
-# NYC311 forecasting — operations
+# NYC311 forecasting â€” operations
+
+[Release reproduction](docs/RELEASE.md) describes exact revision checks,
+archived evidence, citation metadata and the separate GitHub Issues experiment.
 
 Jenkins, scheduling and deployment for [nyc311-forecasting](https://github.com/PeterPorzuczek/nyc311-forecasting).
 Application logic and model selection remain in the application repository.

@@ -78,3 +78,14 @@ Do not change the running NYC jobs merely to reproduce an old experiment.
 The production NYC system is one implemented application of these contracts.
 Another live domain remains a new integration project until these checks and
 measurements have actually been performed.
+
+
+## Real offline reuse and its boundary
+
+The application release now includes checked public GitHub Issues exports and a
+neutral event_forecast interface. The combined verification command can run this
+archive with --event-example. This proves reuse of preparation, features, model
+selection and output on a different domain. It does not prove that the three NYC
+jobs can operate an arbitrary API unchanged. Their database schema, stage IDs,
+publication checks and geographic frontend remain part of the NYC integration.
+Use the isolated release command in RELEASE.md before adapting scheduled jobs.

@@ -1,0 +1,37 @@
+# Reproducing a numbered release
+
+Use v1.0.0 from both repositories together. Release assets contain exact commit
+identifiers, commands, dependency versions, JUnit records and file checksums.
+Historical controller reports remain separate from this source verification.
+
+From the ops checkout, using the application environment with ops dependencies:
+
+```sh
+python -m scripts.research_check --app-path ../nyc311-forecasting --output ../release-checks --mongo-uri mongodb://127.0.0.1:27017 --mongod /absolute/path/to/mongod --event-example ../nyc311-forecasting/examples/github_issues_v1 --strict-release
+```
+
+Both checkouts must be clean. The output must be new and outside tracked source.
+The runner uses only reserved, random test databases. Production jobs and the
+application database are not modified. The second example uses archived public
+records and makes no live API requests. Each input and output has a checksum.
+
+The application also has its own Linux CI. It downloads a pinned MongoDB binary
+after checking its SHA256 digest, starts an isolated service and runs native
+integration, process restart, CLI, Python, frontend and synthetic example checks.
+The ops CI runs independently on Linux and Windows and retains JUnit records.
+Release assets preserve evidence beyond the CI artifact retention period.
+
+## Citation and archival DOI
+
+CITATION.cff and the GitHub versioned releases identify the software. A DOI is not
+assigned by GitHub. Connect the repository to an authenticated Zenodo account,
+enable its GitHub integration and archive the release using the
+[Zenodo instructions](https://help.zenodo.org/docs/github/enable-repository/).
+Review the creator, affiliation, MIT code license and external data terms before
+publishing the archive. Add the actual DOI to citation metadata only after the
+record exists. This release does not claim a reserved or published DOI.
+
+The production demo is an illustrative service and has no long term hosting
+guarantee. The source archives, offline inputs and reports are the reproduction
+route. Release notes do not imply that the public Jenkins service has deployed
+the new source automatically.

@@ -1,6 +1,17 @@
 # Jenkins and portability verification
 
-## Update — 28 November 2026: sequential trigger chain
+## Numbered release evidence
+
+The v1.0.0 releases attach fresh verification for exact clean application and ops
+commits. They include native MongoDB tests, frontend checks, both Python suites,
+the synthetic example and the archived GitHub Issues experiment. Read the attached
+report.json, JUnit files and SHA256SUMS.json for the actual status and counts.
+Application CI runs native MongoDB on Linux. Ops CI runs on Linux and Windows.
+The records below describe older runs and are not evidence for the new version.
+See the release assets in both public repositories and the ops docs/RELEASE.md.
+
+
+## Update â€” 28 November 2026: sequential trigger chain
 
 The independent model timer has been removed. Only fetch is scheduled at 10:00
 America/New_York. The successful initial fetch queues model; successful model queues
@@ -13,10 +24,10 @@ validator accepted fetch, model and front.
 
 | Scenario | Observed phases | Result |
 |---|---|---|
-| Deliberately delayed fetch | ingest → model → verify → front | Model stayed unstarted until fetch was released and succeeded |
+| Deliberately delayed fetch | ingest â†’ model â†’ verify â†’ front | Model stayed unstarted until fetch was released and succeeded |
 | Initial fetch failure | ingest | No model, verification or frontend |
-| Model failure | ingest → model | No verification or frontend |
-| Verification failure | ingest → model → verify | No frontend |
+| Model failure | ingest â†’ model | No verification or frontend |
+| Verification failure | ingest â†’ model â†’ verify | No frontend |
 
 The Jenkins runs used `tests/jenkins_fixture.py` as their application process, a
 reserved test database name and separate artifact homes. They exercised real SCM
@@ -40,7 +51,7 @@ completed in that observed run. The new explicit chain removes the independent t
 
 Earlier sections below record the former configuration and are historical evidence.
 
-## Update — 23 November 2026, Europe/Warsaw
+## Update â€” 23 November 2026, Europe/Warsaw
 
 The active operations code uses Python, with `sh`/`bat` dispatch in Jenkins.
 There are no PowerShell scripts or source comments in either repository.
@@ -54,7 +65,7 @@ the controller's Declarative Pipeline validator.
 | nyc311-model | 6 | SUCCESS |
 | nyc311-front | 5, 6, 7 | SUCCESS |
 
-Model #6 completed the entire fetch → model → front chain. Front #6 deployed
+Model #6 completed the entire fetch â†’ model â†’ front chain. Front #6 deployed
 application `f0f6e4ecc3b67dfc9fdea7d67d860b9cdaed1eaf`; #7 repeated deployment,
 returned `already_running=true` and preserved listener PID 16560.
 Health and the expected run remained available after build completion.
@@ -74,7 +85,7 @@ The source audit found zero Python comments/docstrings across 55 application fil
 and 4 ops files, zero Groovy comments and zero `.ps1` files.
 Exact records: [portable_verification_20261123.json](results/portable_verification_20261123.json).
 
-## Original local verification — 22 November 2026
+## Original local verification â€” 22 November 2026
 
 Verified against the running Windows controller at `http://127.0.0.1:8080` and native
 MongoDB at `127.0.0.1:27017`, database `nyc311_forecasting`. Full machine-readable
@@ -89,7 +100,7 @@ evidence: [local_verification_20261122.json](results/local_verification_20261122
 | nyc311-model | 5 | SUCCESS | Manual end-to-end verification; daily cron also configured |
 | nyc311-front | 3 and 4 | SUCCESS | Model #5 triggered #3; #4 verified final JSON encoding |
 
-Two consecutive complete chains succeeded: model #4 → front #2 and model #5 → front #3.
+Two consecutive complete chains succeeded: model #4 â†’ front #2 and model #5 â†’ front #3.
 The final frontend-only check #4 also succeeded. Earlier failures remain in Jenkins
 history and were fixed, rather than relabeled as successful builds.
 
