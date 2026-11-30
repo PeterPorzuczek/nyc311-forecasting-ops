@@ -111,8 +111,12 @@ frontend deployment, not every read from the already running viewer.
 
 Record the application and operations release identifiers together. Preserve
 dependency locks, configuration hashes, the tested data fixture and generated
-reports. Separate newly executed checks from historical reports. Authors must
-choose the code license and provide support and citation metadata before release.
+reports. Separate newly executed checks from historical reports. The original
+code and documentation are available under the [MIT License](../LICENSE).
+Piotr Porzuczek maintains the project. Software questions can be sent to
+piotr.porzuczek@ug.edu.pl. Dependencies and external data retain their own terms.
+The author's production database is not publicly distributed. The original NYC
+records remain available from NYC Open Data.
 The current SoftwareX guide also asks for a source directory named src. This
 change preserves existing package paths and deployment commands. Any packaging
 migration should be validated separately before the submission release.
