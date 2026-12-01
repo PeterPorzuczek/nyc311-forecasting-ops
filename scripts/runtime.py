@@ -147,8 +147,13 @@ def main():
             raise ValueError('FETCH_MODE must be ingest or verify')
         if args.action == 'fetch' and mode == 'verify' and not (env.get('SNAPSHOT_ID') and env.get('EXPECTED_RUN_ID')):
             raise ValueError('Verification requires SNAPSHOT_ID and EXPECTED_RUN_ID')
+        force_refresh = env.get('FORCE_REFRESH', 'false').lower() == 'true'
+        if args.action == 'fetch' and mode == 'verify' and force_refresh:
+            raise ValueError('FORCE_REFRESH is only available in ingest mode')
         output = app / 'artifacts' / f'refresh-{args.action}.json'
         command = [str(python), *application_command(app, args.action), '--config', str(config), '--output', str(output)]
+        if args.action == 'fetch' and force_refresh:
+            command.append('--force-refresh')
         if args.action == 'model':
             for key, option in [('TRAINING_POLICY', '--training-policy'), ('RUN_ID', '--run-id'), ('SNAPSHOT_ID', '--snapshot-id')]:
                 if env.get(key):

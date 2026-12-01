@@ -31,6 +31,15 @@ For an empty database, perform the application's documented backfill before sche
 A current, unchanged, complete snapshot returns `already_current`, `api_requests: 0`, `fetched: 0`.
 A stale or revised snapshot must be refreshed.
 
+For a same day source correction or admission policy change, run the seed to load
+the current parameters. Start `nyc311-fetch` with `FETCH_MODE=ingest` and
+`FORCE_REFRESH=true`. Supply a new `RUN_ID` for the model if that day's model run
+already exists, for example `nyc311-model-20261201-repair`. The application creates
+a new ingestion identity and snapshot. The model appends revised evaluations of
+earlier forecasts. Existing forecasts and historical snapshots are preserved.
+`FORCE_REFRESH` defaults to false and is rejected in verification mode. The normal
+scheduled and verification paths retain their existing cache behavior.
+
 Deployment recognizes the previous process record format and verifies ownership before replacement.
 An unmanaged service on port 30130 is never stopped automatically.
 The persistent home must be shared by successive builds and kept outside workspaces.

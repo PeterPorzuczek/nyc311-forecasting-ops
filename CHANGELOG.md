@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+* Expose an explicit FORCE_REFRESH option for repairing source admission within the same day.
+* Reject forced ingestion during verification and preserve immutable completed runs.
+
 ## 1.1.1
 
 * Forecast GitHub repository totals independently of mutable triage labels.

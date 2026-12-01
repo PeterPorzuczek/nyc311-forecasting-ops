@@ -91,3 +91,32 @@ def test_model_receives_the_snapshot_from_upstream(tmp_path, monkeypatch):
     runtime.main()
     assert (output / 'run-id.txt').read_text() == 'requested-run'
     assert (output / 'snapshot-id.txt').read_text() == 'upstream-snapshot'
+
+
+@pytest.mark.parametrize('mode,forced', [('ingest', 'true'), ('ingest', 'false'), ('verify', 'true')])
+def test_force_refresh_is_explicit_and_never_used_for_verification(tmp_path, monkeypatch, mode, forced):
+    app = tmp_path / 'app'
+    app.mkdir()
+    (app / 'main.py').touch()
+    output = app / 'artifacts'
+    output.mkdir()
+    config = app / 'config.json'
+    config.write_text('{}')
+    env = {'FETCH_MODE': mode, 'FORCE_REFRESH': forced, 'SNAPSHOT_ID': 'snapshot', 'EXPECTED_RUN_ID': 'run'}
+    monkeypatch.setattr(runtime, 'prepare', lambda path: (Path(sys.executable), tmp_path, config, env))
+    monkeypatch.setattr(sys, 'argv', ['runtime', 'fetch', '--app-path', str(app)])
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        (output / 'refresh-fetch.json').write_text(json.dumps({'snapshot_id': 'snapshot'}))
+
+    monkeypatch.setattr(runtime.subprocess, 'run', run)
+    monkeypatch.setattr(runtime.subprocess, 'check_output', lambda *args, **kwargs: 'a' * 40)
+    if mode == 'verify' and forced == 'true':
+        with pytest.raises(ValueError, match='FORCE_REFRESH'):
+            runtime.main()
+        assert not calls
+    else:
+        runtime.main()
+        assert ('--force-refresh' in calls[0]) is (forced == 'true')

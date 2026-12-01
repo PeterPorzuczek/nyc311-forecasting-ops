@@ -13,6 +13,7 @@ pipeline {
         stage('Validate chain inputs') {
             steps { script {
                 if (!(params.FETCH_MODE in ['ingest', 'verify'])) { error('FETCH_MODE must be ingest or verify') }
+                if (params.FETCH_MODE == 'verify' && params.FORCE_REFRESH) { error('FORCE_REFRESH is only available in ingest mode') }
                 if (params.FETCH_MODE == 'verify' && (!params.SNAPSHOT_ID?.trim() || !params.EXPECTED_RUN_ID?.trim())) {
                     error('Verification requires SNAPSHOT_ID and EXPECTED_RUN_ID from the successful model job')
                 }

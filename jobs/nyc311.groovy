@@ -16,6 +16,7 @@
             }
             if (kind == 'fetch') {
                 choiceParam('FETCH_MODE', ['ingest', 'verify'], 'Ingest starts the chain; verify checks the completed model before frontend deployment')
+                booleanParam('FORCE_REFRESH', false, 'Read the source again under a new snapshot identity in ingest mode only')
             }
             if (kind in ['fetch', 'front']) {
                 stringParam('EXPECTED_RUN_ID', '', 'Run that must be visible before deployment succeeds')
