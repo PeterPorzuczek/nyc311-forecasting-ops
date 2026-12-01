@@ -39,8 +39,13 @@ def setup(tmp_path, monkeypatch, fail=False, mismatch=False):
                 'coverage_sha256': hashlib.sha256((output.parent / 'input/coverage.json').read_bytes()).hexdigest(),
                 'forecasts': [{'date': '2026-12-01' if mismatch == 'target' else '2026-12-02'}],
                 'selection': {'selected_model': 'rolling_mean28'}}))
-            if mismatch in ['coverage', 'labels']:
-                (output.parent / 'input' / (mismatch + ('.json' if mismatch == 'coverage' else '.csv'))).write_text('changed')
+            if mismatch == 'coverage':
+                path = output.parent / 'input/coverage.json'
+                coverage = json.loads(path.read_text())
+                coverage['completeness_scope'] = 'changed after model execution'
+                path.write_text(json.dumps(coverage))
+            elif mismatch == 'labels':
+                (output.parent / 'input/labels.csv').write_text('unexpected label file')
     monkeypatch.setattr(github_cycle.subprocess, 'run', execute)
     return github_cycle, app
 
