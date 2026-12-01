@@ -23,6 +23,13 @@ Release assets preserve evidence beyond the CI artifact retention period.
 
 ## Citation and archival DOI
 
+The paired v1.1.1 source archives are published in Zenodo as
+[application DOI 10.5281/zenodo.24713711](https://doi.org/10.5281/zenodo.24713711)
+and [operations DOI 10.5281/zenodo.24713716](https://doi.org/10.5281/zenodo.24713716).
+Their contents were compared with the released source. Verification reports and
+the paired source manifest are assets of both GitHub releases. Later DOI badge
+and citation updates on main do not move the published release tags.
+
 CITATION.cff and the GitHub versioned releases identify the software. A DOI is not
 assigned by GitHub. Connect the repository to an authenticated Zenodo account,
 enable its GitHub integration and archive the release using the

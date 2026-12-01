@@ -1,5 +1,7 @@
 # NYC311 forecasting â€” operations
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24713716.svg)](https://doi.org/10.5281/zenodo.24713716)
+
 [Release reproduction](docs/RELEASE.md) describes exact revision checks,
 archived evidence, citation metadata and the separate GitHub Issues experiment.
 
