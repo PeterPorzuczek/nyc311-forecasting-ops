@@ -1,6 +1,6 @@
 # Reproducing a numbered release
 
-Use v1.0.0 from both repositories together. Release assets contain exact commit
+Use matching numbered releases from both repositories together. Release assets contain exact commit
 identifiers, commands, dependency versions, JUnit records and file checksums.
 Historical controller reports remain separate from this source verification.
 
@@ -29,7 +29,7 @@ enable its GitHub integration and archive the release using the
 [Zenodo instructions](https://help.zenodo.org/docs/github/enable-repository/).
 Review the creator, affiliation, MIT code license and external data terms before
 publishing the archive. Add the actual DOI to citation metadata only after the
-record exists. This release does not claim a reserved or published DOI.
+record exists. Versioned release notes link the archive when registration completes.
 
 The production demo is an illustrative service and has no long term hosting
 guarantee. The source archives, offline inputs and reports are the reproduction

@@ -23,19 +23,20 @@ def setup(tmp_path, monkeypatch, fail=False, mismatch=False):
         output = Path(output)
         output.mkdir()
         if 'export-github' in command:
+            assert '--category-policy' not in command
             data = b'event_id,created_at,area,category\n'
             (output / 'events.csv').write_bytes(data)
-            (output / 'coverage.json').write_text('{}')
-            (output / 'labels.csv').write_bytes(b'event_id,labels\n')
+            coverage = json.dumps({'categories': ['issue'], 'groups': [['a/b', 'issue']]}).encode()
+            (output / 'coverage.json').write_bytes(coverage)
             (output / 'fetch_manifest.json').write_text(json.dumps({'events_sha256': hashlib.sha256(data).hexdigest(),
-                'coverage_sha256': hashlib.sha256(b'{}').hexdigest(), 'labels_sha256': hashlib.sha256(b'event_id,labels\n').hexdigest()}))
+                'coverage_sha256': hashlib.sha256(coverage).hexdigest()}))
         else:
             if fail:
                 raise subprocess.CalledProcessError(1, command)
             (output / 'index.html').write_text('completed output')
             (output / 'report.json').write_text(json.dumps({'application_commit': 'exact', 'application_working_tree_dirty': False,
                 'input_sha256': 'wrong' if mismatch is True else hashlib.sha256(b'event_id,created_at,area,category\n').hexdigest(),
-                'coverage_sha256': hashlib.sha256(b'{}').hexdigest(),
+                'coverage_sha256': hashlib.sha256((output.parent / 'input/coverage.json').read_bytes()).hexdigest(),
                 'forecasts': [{'date': '2026-12-01' if mismatch == 'target' else '2026-12-02'}],
                 'selection': {'selected_model': 'rolling_mean28'}}))
             if mismatch in ['coverage', 'labels']:
@@ -53,6 +54,9 @@ def test_daily_github_cycle_retains_two_runs_and_publishes_only_complete_results
     assert first['end_date'] == '2026-11-29'
     assert first['start_date'] == '2026-05-30'
     assert first['status'] == second['status'] == 'completed'
+    assert first['grouping'] == 'repository_totals'
+    assert first['acquisition_mode'] == 'full_window_export'
+    assert 'labels_sha256' not in first
     assert json.loads((home / 'latest.json').read_text())['run_id'] == second['run_id']
     assert len(list((home / 'runs').glob('*/cycle.json'))) == 2
 

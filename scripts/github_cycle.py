@@ -41,7 +41,8 @@ def run_cycle(app, home, today=None, history_days=184):
         run.mkdir(parents=True, exist_ok=False)
         report = {'run_id': run_id, 'start_date': start.isoformat(), 'end_date': end.isoformat(),
                   'repositories': identities, 'status': 'running', 'timezone': 'UTC',
-                  'scope': 'Live public issue export with extraction time label categories and retrospective model evaluation'}
+                  'grouping': 'repository_totals', 'acquisition_mode': 'full_window_export',
+                  'scope': 'Live public issue totals by repository and retrospective model evaluation'}
         def save():
             (run / 'cycle.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         save()
@@ -49,7 +50,6 @@ def run_cycle(app, home, today=None, history_days=184):
             repositories = json.loads((app / 'examples/github_repositories.json').read_text())
             command = [str(python_in(app / '.venv')), '-m', 'event_forecast', 'export-github',
                        '--start', start.isoformat(), '--end', end.isoformat(), '--output', str(run / 'input'),
-                       '--category-policy', str(app / 'examples/github_categories_policy.json'),
                        '--experiment-config', str(app / 'examples/github_level_experiment.json')]
             for repository in repositories:
                 command.extend(['--repository', repository])
@@ -63,14 +63,19 @@ def run_cycle(app, home, today=None, history_days=184):
                 print(json.dumps({'run_id': run_id, 'phase': phase, 'status': 'completed'}), flush=True)
             model = json.loads((run / 'result/report.json').read_text())
             source = json.loads((run / 'input/fetch_manifest.json').read_text())
+            coverage = json.loads((run / 'input/coverage.json').read_text())
+            if (coverage.get('categories') != ['issue']
+                    or coverage.get('groups') != [[repository, 'issue'] for repository in repositories]
+                    or 'category_policy' in source or 'labels_sha256' in source
+                    or (run / 'input/labels.csv').exists()):
+                raise ValueError('Scheduled GitHub forecasts require repository totals without label categories')
             data_hash = hashlib.sha256((run / 'input/events.csv').read_bytes()).hexdigest()
             coverage_hash = hashlib.sha256((run / 'input/coverage.json').read_bytes()).hexdigest()
-            labels_hash = hashlib.sha256((run / 'input/labels.csv').read_bytes()).hexdigest()
             final = {'application': source_identity(app), 'operations': source_identity(ROOT)}
             if (identities != final or model['application_commit'] != identities['application']['commit']
                     or model['application_working_tree_dirty'] or model['input_sha256'] != data_hash
                     or source['events_sha256'] != data_hash or model['coverage_sha256'] != coverage_hash
-                    or source['coverage_sha256'] != coverage_hash or source['labels_sha256'] != labels_hash
+                    or source['coverage_sha256'] != coverage_hash
                     or not (run / 'result/index.html').is_file()):
                 raise ValueError('Source or input identity changed before publication')
             target = today + timedelta(days=1)
@@ -81,7 +86,7 @@ def run_cycle(app, home, today=None, history_days=184):
             report.update(status='completed', selected_model=model['selection']['selected_model'],
                           target_date=target.isoformat(),
                           result=str(run / 'result/index.html'), input_sha256=data_hash,
-                          coverage_sha256=coverage_hash, labels_sha256=labels_hash,
+                          coverage_sha256=coverage_hash,
                           finished_at=datetime.now(timezone.utc).isoformat())
             save()
             temporary = home / ('latest.' + uuid4().hex + '.json')

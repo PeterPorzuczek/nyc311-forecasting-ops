@@ -18,7 +18,7 @@ Jenkins credentials binding. Do not put tokens in parameters, source files or lo
 
 The job exports 184 days ending two days before the current UTC date. The final
 forecast targets the following UTC day. Each run has a new directory and retains
-input, extraction labels, manifests, model results and logs. A process lock prevents
+input, manifests, model results and logs. A process lock prevents
 concurrent publication. `latest.json` changes only after both phases succeed and
 the source revisions and input hashes match. All forecast rows must target the
 next UTC day fixed at the start of the run. Publication is refused if that target
@@ -36,7 +36,15 @@ Install the application environment first with `python scripts/bootstrap.py` in
 the application checkout. The pipeline performs this step automatically. The
 runner requires clean source checkouts and preserves both commit identifiers.
 
-GitHub categories use labels at extraction time. They do not reconstruct historical
-triage states. The scheduled job creates new snapshots from the day it is enabled.
+From v1.1.1 the scheduled job groups only by repository, with the fixed category
+issue. Recent issues may not yet have triage labels. Two days of elapsed time do
+not establish label maturity, so the live job does not use bug, enhancement, docs
+or other categories. It rejects category policies and unexpected label files.
+The archived categorized example and earlier runs remain retrospective evidence.
+
+Each run fetches the complete 184 day window again. It retains separate exports,
+but does not detect per issue revisions or apply the NYC stability admission
+rules. Coverage means checked search completeness at extraction time. It does
+not prove historical source visibility, final labels or immutable records.
 A job definition or a single successful run is not evidence of thirty days of
 reliable operation. Independent human reproduction remains a separate study.

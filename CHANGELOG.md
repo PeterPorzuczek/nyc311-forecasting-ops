@@ -1,5 +1,12 @@
 # Changes
 
+## 1.1.1
+
+* Forecast GitHub repository totals independently of mutable triage labels.
+* Reject label based input in the scheduled path and retain failed run evidence.
+* Declare full window extraction without claiming NYC style revision admission.
+* Prepare citation metadata for the Zenodo archive of the numbered release.
+
 ## 1.1.0
 
 * Add a separate optional scheduled GitHub event study and persistent result publication.
