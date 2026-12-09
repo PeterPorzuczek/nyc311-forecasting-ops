@@ -31,6 +31,17 @@ For an empty database, perform the application's documented backfill before sche
 A current, unchanged, complete snapshot returns `already_current`, `api_requests: 0`, `fetched: 0`.
 A stale or revised snapshot must be refreshed.
 
+The runtime recognizes temporary source exhaustion only when the application
+exits with status 75 and writes a matching structured fetch failure record.
+It resumes the same ingestion run after 120 seconds, then after 300 seconds,
+with at most three process attempts in one build. The application resumes its
+saved page checkpoints. A forced refresh keeps the original generated run ID
+through these attempts. Each attempt clears the previous output report.
+Permanent HTTP errors, long server rate limit waits, invalid responses,
+quality failures and configuration failures stop the chain without this retry.
+An exhausted build remains failed and cannot trigger modeling or deployment.
+This recovery does not advance source maturity or change model selection.
+
 For a same day source correction or admission policy change, run the seed to load
 the current parameters. Start `nyc311-fetch` with `FETCH_MODE=ingest` and
 `FORCE_REFRESH=true`. Supply a new `RUN_ID` for the model if that day's model run

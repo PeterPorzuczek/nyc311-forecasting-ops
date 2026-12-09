@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Resume a fetch after an explicitly reported temporary source failure, with pauses of 120 and 300 seconds and at most three process attempts. Reuse the reported ingestion identity, including forced refreshes, so committed pages are not downloaded again.
+* Reject missing, malformed or changed failure identities. Quality and configuration failures stop the chain immediately. Failed attempts never emit downstream success markers.
 * Expose an explicit FORCE_REFRESH option for repairing source admission within the same day.
 * Reject forced ingestion during verification and preserve immutable completed runs.
 

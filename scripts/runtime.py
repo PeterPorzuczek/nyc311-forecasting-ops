@@ -127,6 +127,37 @@ def application_command(app, task):
     raise ValueError('Unsupported application task')
 
 
+def run_fetch(command, app, env, output):
+    command = list(command)
+    for attempt in range(3):
+        output.unlink(missing_ok=True)
+        try:
+            subprocess.run(command, cwd=app, env=env, check=True)
+            return
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode != 75 or attempt == 2:
+                raise
+            try:
+                failure = json.loads(output.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                raise exc
+            if (not isinstance(failure, dict) or failure.get('status') != 'failed'
+                    or failure.get('retryable') is not True or failure.get('stage') != 'fetch'):
+                raise
+            run_id = failure.get('run_id')
+            if not isinstance(run_id, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', run_id):
+                raise
+            if '--run-id' in command:
+                if command[command.index('--run-id') + 1] != run_id:
+                    raise
+            else:
+                command.extend(['--run-id', run_id])
+            delay = (120, 300)[attempt]
+            print(json.dumps({'event': 'fetch_resume_scheduled', 'run_id': run_id,
+                              'attempt': attempt + 2, 'wait_seconds': delay}), flush=True)
+            time.sleep(delay)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Prepare runtime and run NYC311 operations')
     parser.add_argument('action', choices=['prepare', 'fetch', 'model', 'front'])
@@ -158,7 +189,10 @@ def main():
             for key, option in [('TRAINING_POLICY', '--training-policy'), ('RUN_ID', '--run-id'), ('SNAPSHOT_ID', '--snapshot-id')]:
                 if env.get(key):
                     command.extend([option, env[key]])
-        subprocess.run(command, cwd=app, env=env, check=True)
+        if args.action == 'fetch':
+            run_fetch(command, app, env, output)
+        else:
+            subprocess.run(command, cwd=app, env=env, check=True)
         result = json.loads(output.read_text(encoding='utf-8'))
         if args.action == 'fetch' and mode == 'verify':
             subprocess.run([str(python), *application_command(app, 'verify'), '--config', str(config),

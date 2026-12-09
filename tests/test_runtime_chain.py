@@ -120,3 +120,90 @@ def test_force_refresh_is_explicit_and_never_used_for_verification(tmp_path, mon
     else:
         runtime.main()
         assert ('--force-refresh' in calls[0]) is (forced == 'true')
+
+
+@pytest.mark.parametrize('exhausted', [False, True])
+def test_transient_fetch_resumes_original_run_and_never_publishes_failed_evidence(tmp_path, monkeypatch, exhausted):
+    app = tmp_path / 'app'
+    app.mkdir()
+    (app / 'main.py').touch()
+    output = app / 'artifacts'
+    output.mkdir()
+    config = app / 'config.json'
+    config.write_text('{}')
+    env = {'FETCH_MODE': 'ingest', 'FORCE_REFRESH': 'true'}
+    monkeypatch.setattr(runtime, 'prepare', lambda path: (Path(sys.executable), tmp_path, config, env))
+    monkeypatch.setattr(sys, 'argv', ['runtime', 'fetch', '--app-path', str(app)])
+    monkeypatch.setattr(runtime.subprocess, 'check_output', lambda *args, **kwargs: 'a' * 40)
+    sleeps, calls = [], []
+    monkeypatch.setattr(runtime.time, 'sleep', sleeps.append)
+
+    def run(command, **kwargs):
+        calls.append(list(command))
+        if len(calls) > 1:
+            assert command[command.index('--run-id') + 1] == 'failed-source-refresh'
+        if exhausted or len(calls) == 1:
+            (output / 'refresh-fetch.json').write_text(json.dumps({
+                'status': 'failed', 'retryable': True, 'stage': 'fetch', 'run_id': 'failed-source-refresh'}))
+            raise subprocess.CalledProcessError(75, command)
+        (output / 'refresh-fetch.json').write_text(json.dumps({'snapshot_id': 'recovered-snapshot'}))
+
+    monkeypatch.setattr(runtime.subprocess, 'run', run)
+    if exhausted:
+        with pytest.raises(subprocess.CalledProcessError):
+            runtime.main()
+        assert len(calls) == 3 and sleeps == [120, 300]
+        assert not (output / 'snapshot-id.txt').exists()
+        assert not (output / 'app-commit.txt').exists()
+    else:
+        runtime.main()
+        assert len(calls) == 2 and sleeps == [120]
+        assert (output / 'snapshot-id.txt').read_text() == 'recovered-snapshot'
+
+
+@pytest.mark.parametrize('code,failure', [
+    (4, {'status': 'failed', 'retryable': False, 'stage': 'fetch', 'run_id': 'quality'}),
+    (75, {'status': 'failed', 'retryable': True, 'stage': 'model', 'run_id': 'other-stage'}),
+    (75, {'status': 'failed', 'retryable': True, 'stage': 'fetch', 'run_id': '../invalid'}),
+])
+def test_fetch_does_not_retry_quality_or_invalid_failure_identity(tmp_path, monkeypatch, code, failure):
+    app = tmp_path / 'app'
+    app.mkdir()
+    (app / 'main.py').touch()
+    output = app / 'artifacts'
+    output.mkdir()
+    config = app / 'config.json'
+    config.write_text('{}')
+    monkeypatch.setattr(runtime, 'prepare', lambda path: (Path(sys.executable), tmp_path, config, {'FETCH_MODE': 'ingest'}))
+    monkeypatch.setattr(sys, 'argv', ['runtime', 'fetch', '--app-path', str(app)])
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        (output / 'refresh-fetch.json').write_text(json.dumps(failure))
+        raise subprocess.CalledProcessError(code, command)
+
+    monkeypatch.setattr(runtime.subprocess, 'run', run)
+    with pytest.raises(subprocess.CalledProcessError):
+        runtime.main()
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize('report', [None, 'not json', '[]', json.dumps({
+    'status': 'failed', 'retryable': True, 'stage': 'fetch', 'run_id': 'different-run'})])
+def test_fetch_rejects_missing_or_mismatched_resume_evidence(tmp_path, monkeypatch, report):
+    output = tmp_path / 'fetch.json'
+    output.write_text(json.dumps({
+        'status': 'failed', 'retryable': True, 'stage': 'fetch', 'run_id': 'original-run'}))
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        if report is not None:
+            output.write_text(report)
+        raise subprocess.CalledProcessError(75, command)
+
+    monkeypatch.setattr(runtime.subprocess, 'run', run)
+    with pytest.raises(subprocess.CalledProcessError):
+        runtime.run_fetch(['python', 'main.py', 'fetch', '--run-id', 'original-run'], tmp_path, {}, output)
+    assert len(calls) == 1
