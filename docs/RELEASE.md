@@ -1,6 +1,8 @@
 # Reproducing a numbered release
 
-Use matching numbered releases from both repositories together. Release assets contain exact commit
+Use application v1.2.0 with operations v1.1.2. The components have independent
+version numbers. The original study used the paired v1.1.1 releases.
+Release assets contain exact commit
 identifiers, commands, dependency versions, JUnit records and file checksums.
 Historical controller reports remain separate from this source verification.
 

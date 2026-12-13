@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased
+## 1.1.2
+
+This release makes interrupted acquisition recoverable without changing data
+admission or model selection. `docs/RELEASE_1_1_2.md` explains the handoff and
+the compatible application release.
 
 * Resume a fetch after an explicitly reported temporary source failure, with pauses of 120 and 300 seconds and at most three process attempts. Reuse the reported ingestion identity, including forced refreshes, so committed pages are not downloaded again.
 * Reject missing, malformed or changed failure identities. Quality and configuration failures stop the chain immediately. Failed attempts never emit downstream success markers.

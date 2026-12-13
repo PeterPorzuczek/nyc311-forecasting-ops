@@ -2,6 +2,11 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24713716.svg)](https://doi.org/10.5281/zenodo.24713716)
 
+This DOI identifies the retained v1.1.1 archive. The current release is
+[v1.1.2](https://github.com/PeterPorzuczek/nyc311-forecasting-ops/releases/tag/v1.1.2).
+The [release narrative](docs/RELEASE_1_1_2.md) describes recovery, verification
+and its role in the forecasting workflow.
+
 [Release reproduction](docs/RELEASE.md) describes exact revision checks,
 archived evidence, citation metadata and the separate GitHub Issues experiment.
 

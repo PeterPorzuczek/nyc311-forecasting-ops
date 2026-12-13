@@ -7,9 +7,16 @@ authors:
     given-names: Piotr
     affiliation: University of Gdansk
     email: piotr.porzuczek@ug.edu.pl
-version: 1.1.1
-doi: 10.5281/zenodo.24713716
-date-released: 2026-12-01
+version: 1.1.2
+date-released: 2026-12-13
 license: MIT
 repository-code: "https://github.com/PeterPorzuczek/nyc311-forecasting-ops"
-url: "https://github.com/PeterPorzuczek/nyc311-forecasting-ops/releases/tag/v1.1.1"
+url: "https://github.com/PeterPorzuczek/nyc311-forecasting-ops/releases/tag/v1.1.2"
+references:
+  - type: software
+    title: "Jenkins operations for the daily event forecasting methodology"
+    version: 1.1.1
+    authors:
+      - family-names: Porzuczek
+        given-names: Piotr
+    doi: 10.5281/zenodo.24713716
