@@ -1,4 +1,12 @@
-# NYC311 forecasting operations
+# Daily Event Forecasting operations
+
+This repository is the operations companion of
+[Daily Event Forecasting](https://github.com/PeterPorzuczek/nyc311-forecasting),
+an open source framework with an NYC 311 reference application. Together the two
+repositories connect source acquisition, preparation, recorded model selection,
+forecast publication and later evaluation. Source admission remains an
+application responsibility. Jenkins coordinates execution and checks stage
+identities rather than declaring data complete.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25151157.svg)](https://doi.org/10.5281/zenodo.25151157)
 
