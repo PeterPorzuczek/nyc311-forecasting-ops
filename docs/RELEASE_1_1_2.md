@@ -1,5 +1,9 @@
 # Operations release 1.1.2
 
+This release is archived at
+[DOI 10.5281/zenodo.25151157](https://doi.org/10.5281/zenodo.25151157).
+Its 38 files match the tested source. Later citation updates do not move the tag.
+
 Use this release with application 1.2.0. It records the recovery behavior
 already deployed in December. The three NYC jobs and their dependency chain
 remain unchanged. The optional GitHub workflow remains separate.
@@ -44,5 +48,5 @@ behavior. Release attachments retain evidence for the exact commits. No new
 fetch or training is required merely to create this release.
 
 The DOI `10.5281/zenodo.24713716` identifies the retained 1.1.1 archive. It must
-not be cited as the archive of 1.1.2. Use the versioned GitHub release for this
-code unless a distinct archive identifier is supplied.
+not be cited as the archive of 1.1.2. Use the new DOI above or the versioned
+GitHub release for this code.

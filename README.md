@@ -1,8 +1,8 @@
 # NYC311 forecasting operations
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24713716.svg)](https://doi.org/10.5281/zenodo.24713716)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25151157.svg)](https://doi.org/10.5281/zenodo.25151157)
 
-This DOI identifies the retained v1.1.1 archive. The current release is
+This DOI identifies the v1.1.2 archive. The current release is
 [v1.1.2](https://github.com/PeterPorzuczek/nyc311-forecasting-ops/releases/tag/v1.1.2).
 The [release narrative](docs/RELEASE_1_1_2.md) describes recovery, verification
 and its role in the forecasting workflow.
